@@ -258,6 +258,11 @@
             <li>We'll take 10 minutes to nail down must-haves, areas, and budget.</li>
             <li>You'll get matching homes plus a game plan for your move.</li>
           </ol>
+          <div id="doneSell" style="display:none;margin-top:18px;padding:14px 16px;border-radius:8px;background:var(--mist)">
+            <p style="color:var(--navy);font-weight:600">Selling to buy? Here's your head start.</p>
+            <p style="color:var(--slate);font-size:15px;margin-top:4px">I'll prepare a value estimate on your current home and lay out your buy-first and sell-first options side by side, so you can make the move without paying two mortgages.</p>
+            <a href="https://instahomeprice.com/" style="display:inline-block;margin-top:8px;font-weight:600;text-decoration:none">Get an instant home value now →</a>
+          </div>
           <a class="btn btn-primary" href="tel:+19043342295">Can't wait? Call 904-334-2295</a>
         </div>
 
@@ -265,7 +270,7 @@
           <input type="hidden" name="access_key" value="a67a24a9-44e8-475d-8240-e3a9df61dd03">
           <input type="hidden" name="subject" id="f-subject" value="New Buyer Lead — MathewMovesHomes.com">
           <input type="hidden" name="from_name" value="Mathew Moves Homes — Buyer Plan">
-          <input type="hidden" name="redirect" value="https://mathewmoveshomes.com/buy/?sent=1#plan">
+          <input type="hidden" name="redirect" id="f-redirect" value="https://mathewmoveshomes.com/buy/?sent=1#plan">
           <input type="hidden" name="lead_priority" id="f-priority" value="">
           <input type="hidden" name="lead_source" id="f-source" value="">
           <input type="hidden" name="landing_page" id="f-landing" value="">
@@ -353,6 +358,11 @@
               <label class="opt"><input type="radio" name="home_to_sell" value="Yes — keeping it / can buy first"><span class="ic"></span><span>Yes, but can buy first</span></label>
               <label class="opt"><input type="radio" name="home_to_sell" value="No"><span class="ic"></span><span>No</span></label>
               <label class="opt"><input type="radio" name="home_to_sell" value="Not sure"><span class="ic"></span><span>Not sure</span></label>
+            </div>
+            <div class="field" id="ownFields">
+              <label for="f-home">Your current home's address <span class="muted">(optional)</span></label>
+              <input id="f-home" type="text" name="current_home_address" autocomplete="street-address" placeholder="Street, city, ZIP">
+              <p class="hint" style="margin:6px 0 0">I'll send you a free estimate of what it's worth, so you know what you can buy.</p>
             </div>
           </fieldset>
 
@@ -553,6 +563,7 @@
   if (params.has('sent')) {
     form.style.display = 'none';
     document.getElementById('done').classList.add('show');
+    if (params.get('sell') === '1') document.getElementById('doneSell').style.display = 'block';
     return;
   }
 
@@ -614,6 +625,7 @@
     form.querySelectorAll('input[type=checkbox][name="areas"]').forEach(function (c) { c.disabled = false; });
     areasField.removeAttribute('name');
     relocToggle();
+    ownToggle();
   }
   function stepValid(i) {
     var s = steps[i];
@@ -655,6 +667,7 @@
     var radios = {};
     s.querySelectorAll('input[type=radio]').forEach(function (r) { radios[r.name] = true; });
     var done = Object.keys(radios).every(function (n) { return s.querySelector('input[name="' + n + '"]:checked'); });
+    if (t.name === 'home_to_sell') { ownToggle(); if (t.value !== 'No') return; }
     if (done && cur < total - 1) setTimeout(function () { go(1); }, 220);
   });
 
@@ -663,6 +676,18 @@
     var bt = form.querySelector('input[name="buyer_type"]:checked');
     document.getElementById('relocFields').style.display =
       bt && bt.value === 'Relocating to the area' ? 'block' : 'none';
+  }
+
+  // current-home address for upgraders / anyone with a home to sell
+  function owns() {
+    var bt = form.querySelector('input[name="buyer_type"]:checked');
+    var hs = form.querySelector('input[name="home_to_sell"]:checked');
+    if (hs) return hs.value !== 'No';
+    return !!(bt && bt.value.indexOf('Upgrading') === 0);
+  }
+  function ownToggle() {
+    var hs = form.querySelector('input[name="home_to_sell"]:checked');
+    document.getElementById('ownFields').style.display = hs && hs.value !== 'No' ? 'block' : 'none';
   }
 
   // funnel analytics: which step people drop off at
@@ -702,6 +727,8 @@
     var type = val('buyer_type').split(' (')[0];
     var tags = [type, val('price_range'), timeline];
     if (sell.indexOf('Yes') === 0) tags.push('ALSO SELLING');
+    else if (sell === 'Not sure' && owns()) tags.push('MAYBE SELLING');
+    if (owns()) document.getElementById('f-redirect').value = 'https://mathewmoveshomes.com/buy/?sent=1&sell=1#plan';
     document.getElementById('f-subject').value =
       (pri === 'HOT' ? '🔥 HOT' : pri === 'WARM' ? 'WARM' : 'Nurture') + ' Buyer Lead — ' + tags.join(' · ');
 
