@@ -39,7 +39,7 @@ function parseMafReferral(body) {
   const leadSource = field('LEAD SOURCE');
   const comments = field('ADDITIONAL COMMENTS');
   const type = field('TYPE') || 'Buyer';
-  const referralUrl = (body.match(/https:\/\/app\.myagentfinder\.com\/#\/referral-details\/[\w-]+/i) || [''])[0];
+  const referralUrl = (body.match(/https:\/\/app\.myagentfinder\.com\/(?:#\/referral-details|opp)\/[\w-]+/i) || [''])[0];
 
   // --- follow-up rules driven by the MyAgentFinder answers ---
   const tf = timeframe.toLowerCase();
