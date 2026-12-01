@@ -51,12 +51,14 @@ All of this is written into the lead's BoomTown **Notes**, so the plan is on the
    | Avglistingprice | `avgListingPrice` |
    | Notes | `notes` |
    | Welcomeemail | **leave blank** (MAF already sends the intro email) |
-4. *(Optional)* **Action:** Gmail → *Send Email* to Khristi with the same fields, so she can add the lead to her BoomTown (matches the current team process).
+4. **Action:** Gmail → *Send Email* to Khristi (`me@khristivee.com`). She's on every lead.
+   - Subject: `Add to your BoomTown: {{firstName}} {{lastName}} (MyAgentFinder {{type}})`
+   - Body: `notes`, plus the phone and email, plus "Please leave Send Welcome Email unchecked."
 5. Turn the Zap on. Test it by re-sending the newest MAF email to yourself, or use Zapier's "Test trigger".
 
 ## In BoomTown (one time)
 
-Make three action plans and have them auto-apply by **source = MyAgentFinder** and **category**:
+Make three action plans (in your BoomTown and Khristi's) and have them auto-apply by **source = MyAgentFinder** and **category**:
 - **MAF – Hot** (0–3 months)
 - **MAF – Qualify** (3–6 months)
 - **MAF – Nurture** (6+ months)
